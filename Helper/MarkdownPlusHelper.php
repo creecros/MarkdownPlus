@@ -52,12 +52,13 @@ class MarkdownPlusHelper extends TextHelper
      *
      * @param  string    $text
      * @param  boolean   $isPublicLink
+     * @param  integer   $projectId     project of the text: public task links only to open tasks of this project (Kanboard >= 1.2.59)
      * @return string
      */
-    public function markdown($text, $isPublicLink = false)
+    public function markdown($text, $isPublicLink = false, $projectId = 0)
     {
         $emoji = new Client(new Ruleset());
-        $parsecheckbox = new CoreMarkdown($this->container, $isPublicLink);
+        $parsecheckbox = new CoreMarkdown($this->container, $isPublicLink, $projectId);
         //$parsecheckbox->setMarkupEscaped(MARKDOWN_ESCAPE_HTML);
 
         $method = $this->configModel->get('unicode_shortcode', '2') == 1

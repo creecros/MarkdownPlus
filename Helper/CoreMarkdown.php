@@ -25,6 +25,14 @@ class CoreMarkdown extends ParsedownCheckbox
     private $isPublicLink = false;
 
     /**
+     * Project ID used to build public task links
+     *
+     * @access private
+     * @var integer
+     */
+    private $projectId = 0;
+
+    /**
      * Container
      *
      * @access private
@@ -38,10 +46,12 @@ class CoreMarkdown extends ParsedownCheckbox
      * @access public
      * @param  Container  $container
      * @param  boolean    $isPublicLink
+     * @param  integer    $projectId
      */
-    public function __construct(Container $container, $isPublicLink)
+    public function __construct(Container $container, $isPublicLink, $projectId = 0)
     {
         $this->isPublicLink = $isPublicLink;
+        $this->projectId = (int) $projectId;
         $this->container = $container;
         $this->InlineTypes['#'][] = 'TaskLink';
         $this->InlineTypes['@'][] = 'UserLink';
@@ -126,7 +136,7 @@ class CoreMarkdown extends ParsedownCheckbox
     private function buildTaskLink($task_id)
     {
         if ($this->isPublicLink) {
-            $token = $this->container['memoryCache']->proxy($this->container['taskFinderModel'], 'getProjectToken', $task_id);
+            $token = $this->container['memoryCache']->proxy($this->container['taskFinderModel'], 'getProjectToken', $task_id, $this->projectId);
 
             if (!empty($token)) {
                 return $this->container['helper']->url->to(
