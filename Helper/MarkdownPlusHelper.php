@@ -67,11 +67,22 @@ class MarkdownPlusHelper extends TextHelper
 
         $html = $parsecheckbox->text($text);
 
-        if ($this->configModel->get('emoji_word_boundary', '2') == 1) {
-            return $this->emojiOnWordBoundary($html, $emoji, $method);
+        // Parsedown wraps both inline and fenced code in <code>, sometimes with a language class.
+        $parts = preg_split('~(<code\b[^>]*>.*?</code>)~is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($parts === false) {
+            return $html;
         }
 
-        return $emoji->$method($html);
+        $wordBoundary = $this->configModel->get('emoji_word_boundary', '2') == 1;
+        foreach ($parts as $index => $part) {
+            if ($index % 2 === 0 && $part !== '') {
+                $parts[$index] = $wordBoundary
+                    ? $this->emojiOnWordBoundary($part, $emoji, $method)
+                    : $emoji->$method($part);
+            }
+        }
+
+        return implode('', $parts);
     }
 
     /**
