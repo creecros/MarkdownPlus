@@ -29,7 +29,8 @@ class CheckboxController extends BaseController
     [x](www.google.de) test4
     */
 
-    private const regexCheckbox = '/^([+,\-,*,>, ] )*(\[[x, ]\] )/m';
+    // Keep indentation independent of list markers so offsets follow the rendered order.
+    private const regexCheckbox = '/^[ \t]*+(?:(?:[+*>-]|[0-9]{1,9}[.)])[ \t]++)*(\[[x ]\] )(?=[^\r\n]*\S)/m';
 
     private function findCheckBox($text, $number, &$offset)
     {
