@@ -176,6 +176,28 @@ class CoreMarkdown extends ParsedownCheckbox
         return $Inline;
     }
 
+    protected function blockCheckbox($line, $previous = null)
+    {
+        $block = parent::blockCheckbox($line);
+        if ($block !== null) {
+            // ParsedownCheckbox trims the label, losing Markdown's two-space hard break.
+            $block['endsWithBreak'] = substr($line['text'], -2) === '  ';
+            $block['breakBefore'] = !empty($previous['endsWithBreak']);
+        }
+
+        return $block;
+    }
+
+    protected function blockCheckboxComplete(array $block)
+    {
+        $block = parent::blockCheckboxComplete($block);
+        if (!empty($block['breakBefore'])) {
+            $block['markup'] = '<br />' . $block['markup'];
+        }
+
+        return $block;
+    }
+
     private $isTopLevelCall = true;
 
     function text($text)
