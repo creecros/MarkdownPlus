@@ -222,7 +222,8 @@ class CoreMarkdown extends ParsedownCheckbox
         $counter = new Counter;
         $count = 0;
 
-        $markup = preg_replace_callback("/activecheckbox\"/m", array($counter, 'count'), $markup, -1, $count, PREG_OFFSET_CAPTURE);
+        $pattern = '/<input type="checkbox" class="activecheckbox"/';
+        $markup = preg_replace_callback($pattern, array($counter, 'count'), $markup, -1, $count, PREG_OFFSET_CAPTURE);
     }
 }
 
